@@ -12,7 +12,7 @@
    data-component-type="card"
    data-component-variant="interactive"
    class="group h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden flex flex-col hover:border-light-primary transition-colors duration-state-change">
-    <img src="{{ asset($article['image']) }}"
+    <img src="{{ $article['image'] }}"
          alt="{{ $article['image_alt'] }}"
          class="w-full h-48 object-cover"
          loading="lazy">

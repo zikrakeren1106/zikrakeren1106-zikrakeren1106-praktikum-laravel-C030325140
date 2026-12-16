@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,5 +38,22 @@ class Post extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function scopeNews(Builder $query): Builder
+    {
+        return $query->where('type', self::TYPE_NEWS);
+    }
+
+    public function scopeAnnouncements(Builder $query): Builder
+    {
+        return $query->where('type', self::TYPE_ANNOUNCEMENT);
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
     }
 }

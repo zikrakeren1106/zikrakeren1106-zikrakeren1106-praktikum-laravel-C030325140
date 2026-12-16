@@ -18,7 +18,7 @@
         <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
             <div class="lg:col-span-6">
                 <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                    <img src="{{ asset($featured['image']) }}"
+                    <img src="{{ $featured['image'] }}"
                          alt="{{ $featured['image_alt'] }}"
                          class="w-full h-72 sm:h-96 object-cover">
                 </div>

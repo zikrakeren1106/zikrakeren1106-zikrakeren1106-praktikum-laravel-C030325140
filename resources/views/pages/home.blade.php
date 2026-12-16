@@ -5,10 +5,15 @@
 
 @section('content')
     @php
-        $heroSlidesForJs = collect($heroSlides)
-            ->map(fn ($slide) => array_merge($slide, ['image' => asset($slide['image'])]))
-            ->values()
-            ->all();
+        $defaultSlide = [
+            'badge' => '',
+            'title' => 'Politeknik Negeri Banjarmasin',
+            'description' => '',
+            'image' => asset('images/hero_campus.jpg'),
+            'image_alt' => 'Gedung Utama Politeknik Negeri Banjarmasin',
+        ];
+        $heroSlidesForJs = count($heroSlides) > 0 ? array_values($heroSlides) : [$defaultSlide];
+        $firstSlide = $heroSlidesForJs[0];
     @endphp
 
     <!-- Hero Slider -->
@@ -17,15 +22,15 @@
             <div class="lg:col-span-6 flex flex-col gap-gutter-lg z-10">
                 <div class="inline-flex items-center gap-gutter-sm self-start px-3 py-1 rounded-full bg-light-primary-container border border-gold-bright">
                     <span class="w-2 h-2 rounded-full bg-gold-bright" aria-hidden="true"></span>
-                    <span class="font-label text-label-md text-gold-bright" x-text="slide.badge">{{ $heroSlides[0]['badge'] }}</span>
+                    <span class="font-label text-label-md text-gold-bright" x-text="slide.badge">{{ $firstSlide['badge'] }}</span>
                 </div>
 
                 <h1 class="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-primary text-balance" x-text="slide.title">
-                    {{ $heroSlides[0]['title'] }}
+                    {{ $firstSlide['title'] }}
                 </h1>
 
                 <p class="font-body text-body-lg text-light-on-primary-container max-w-prose text-pretty" x-text="slide.description">
-                    {{ $heroSlides[0]['description'] }}
+                    {{ $firstSlide['description'] }}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-gutter-md">
@@ -63,8 +68,8 @@
                 <div class="rounded-xl overflow-hidden border border-light-primary-container bg-light-primary-container">
                     <img :src="slide.image"
                          :alt="slide.image_alt"
-                         src="{{ asset($heroSlides[0]['image']) }}"
-                         alt="{{ $heroSlides[0]['image_alt'] }}"
+                         src="{{ $firstSlide['image'] }}"
+                         alt="{{ $firstSlide['image_alt'] }}"
                          class="w-full h-64 sm:h-96 object-cover">
                 </div>
             </div>
@@ -88,7 +93,7 @@
         <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
             <div class="lg:col-span-4">
                 <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                    <img src="{{ asset($welcome['image']) }}"
+                    <img src="{{ $welcome['image'] }}"
                          alt="{{ $welcome['image_alt'] }}"
                          class="w-full h-80 sm:h-96 object-cover object-top"
                          loading="lazy">
@@ -209,7 +214,7 @@
                 </div>
 
                 <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">
-                    <img src="{{ asset($facilityHighlight['image']) }}"
+                    <img src="{{ $facilityHighlight['image'] }}"
                          alt="{{ $facilityHighlight['image_alt'] }}"
                          class="w-full h-64 sm:h-72 object-cover"
                          loading="lazy">
@@ -244,7 +249,7 @@
                     <span class="material-symbols-outlined text-display-md text-gold-bright" aria-hidden="true">format_quote</span>
                     <p class="font-body text-body-lg text-light-on-primary text-pretty">&ldquo;{{ $testimonial['quote'] }}&rdquo;</p>
                     <div class="flex items-center gap-gutter-md pt-gutter-md border-t border-light-primary-container">
-                        <img src="{{ asset($testimonial['image']) }}"
+                        <img src="{{ $testimonial['image'] }}"
                              alt="{{ $testimonial['image_alt'] }}"
                              class="w-12 h-12 rounded-full object-cover border-2 border-gold-bright"
                              loading="lazy">

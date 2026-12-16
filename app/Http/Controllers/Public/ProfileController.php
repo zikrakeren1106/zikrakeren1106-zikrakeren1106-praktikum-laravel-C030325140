@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Page;
+use App\Support\MediaStorage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -14,55 +16,66 @@ class ProfileController extends Controller
         ]);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function profile(): array
     {
+        $institution = Page::query()
+            ->where('slug', 'profil-institusi')
+            ->where('is_published', true)
+            ->first();
+        $visionPage = Page::query()
+            ->where('slug', 'visi-misi')
+            ->where('is_published', true)
+            ->first();
+        $sambutan = Page::query()
+            ->where('slug', 'sambutan')
+            ->where('is_published', true)
+            ->first();
+
+        $institutionData = $institution?->data ?? [];
+        $visionData = $visionPage?->data ?? [];
+        $sambutanData = $sambutan?->data ?? [];
+
+        $aboutParagraphs = $institutionData['paragraphs'] ?? [];
+        if (! is_array($aboutParagraphs)) {
+            $aboutParagraphs = [];
+        }
+
         return [
             'eyebrow' => 'Profil Institusi',
-            'title' => 'Politeknik Negeri Banjarmasin',
-            'subtitle' => 'Mengenal perguruan tinggi vokasi negeri di Kalimantan Selatan yang berkomitmen mencetak lulusan kompeten, berintegritas, dan adaptif terhadap perkembangan industri.',
+            'title' => $institution?->title ?? 'Politeknik Negeri Banjarmasin',
+            'subtitle' => $institution?->content
+                ?? 'Mengenal perguruan tinggi vokasi negeri di Kalimantan Selatan yang berkomitmen mencetak lulusan kompeten, berintegritas, dan adaptif terhadap perkembangan industri.',
             'about' => [
-                'eyebrow' => 'Tentang Poliban',
-                'heading' => 'Kampus Vokasi Unggul & Berdaya Saing',
-                'paragraphs' => [
-                    'Politeknik Negeri Banjarmasin (Poliban) merupakan perguruan tinggi vokasi negeri yang berkedudukan di Banjarmasin, Kalimantan Selatan. Poliban menyelenggarakan pendidikan Diploma Tiga dan Sarjana Terapan yang berorientasi pada penguasaan keterampilan teknis, sikap kerja profesional, dan kemampuan beradaptasi dengan kebutuhan dunia industri.',
-                    'Pembelajaran di Poliban dirancang berbasis proyek dan praktik laboratorium dengan dukungan dosen berpengalaman serta kemitraan aktif bersama perusahaan nasional, lembaga sertifikasi profesi, dan pemerintah daerah.',
-                ],
-                'image' => 'images/hero_campus.jpg',
-                'image_alt' => 'Gedung Utama Politeknik Negeri Banjarmasin',
-                'identity' => [
-                    ['label' => 'Nama Institusi', 'value' => 'Politeknik Negeri Banjarmasin'],
-                    ['label' => 'Bentuk', 'value' => 'Politeknik (Pendidikan Vokasi)'],
-                    ['label' => 'Status', 'value' => 'Perguruan Tinggi Negeri'],
-                    ['label' => 'Lokasi', 'value' => 'Kayutangi, Banjarmasin Utara, Kalimantan Selatan'],
-                ],
+                'eyebrow' => $institutionData['eyebrow'] ?? 'Tentang Poliban',
+                'heading' => $institutionData['heading'] ?? $institution?->title ?? 'Kampus Vokasi Unggul & Berdaya Saing',
+                'paragraphs' => array_values(array_filter($aboutParagraphs, fn ($paragraph) => is_string($paragraph))),
+                'image' => filled($institution?->image)
+                    ? MediaStorage::url($institution->image)
+                    : asset('images/hero_campus.jpg'),
+                'image_alt' => $institution?->title ?? 'Gedung Utama Politeknik Negeri Banjarmasin',
+                'identity' => is_array($institutionData['identity'] ?? null) ? $institutionData['identity'] : [],
             ],
             'vision' => [
-                'eyebrow' => 'Arah Institusi',
-                'heading' => 'Visi & Misi',
-                'vision' => 'Menjadi perguruan tinggi vokasi terkemuka di Asia Tenggara pada tahun 2030 yang unggul dalam pendidikan, penelitian terapan, dan pengabdian kepada masyarakat berbasis kemitraan industri.',
-                'missions' => [
-                    'Menyelenggarakan pendidikan vokasi berbasis kompetensi dan proyek nyata yang selaras dengan kebutuhan dunia usaha dan dunia industri.',
-                    'Mengembangkan penelitian terapan dan inovasi yang memberi nilai tambah bagi masyarakat dan industri daerah.',
-                    'Melaksanakan pengabdian kepada masyarakat melalui transfer teknologi dan pemberdayaan ekonomi kreatif.',
-                    'Membangun kemitraan strategis dengan industri nasional, lembaga sertifikasi profesi, dan mitra internasional.',
-                    'Menumbuhkan budaya mutu, integritas, dan pelayanan prima di seluruh sivitas akademika.',
-                ],
+                'eyebrow' => $visionData['eyebrow'] ?? 'Arah Institusi',
+                'heading' => $visionData['heading'] ?? $visionPage?->title ?? 'Visi & Misi',
+                'vision' => $visionPage?->content ?? '',
+                'missions' => is_array($visionData['missions'] ?? null) ? $visionData['missions'] : [],
             ],
-            'stats' => [
-                ['value' => '5.480', 'label' => 'Mahasiswa Aktif'],
-                ['value' => '24', 'label' => 'Program Studi Vokasi'],
-                ['value' => '142', 'label' => 'Mitra Industri Aktif'],
-                ['value' => '38', 'label' => 'Laboratorium & Bengkel'],
-            ],
+            'stats' => is_array($institutionData['stats'] ?? null) ? $institutionData['stats'] : [],
             'director' => [
-                'eyebrow' => 'Pimpinan Institusi',
-                'heading' => 'Sambutan Direktur',
-                'quote' => 'Transformasi pendidikan vokasi menuntut kolaborasi yang erat antara kampus dan industri. Melalui penguatan teaching factory, sertifikasi kompetensi, dan riset terapan, Poliban terus berkomitmen mencetak lulusan yang siap kerja, siap wirausaha, dan berkontribusi bagi pembangunan daerah.',
-                'name' => 'Joni Riadi, S.S.T., M.T.',
-                'role' => 'Direktur Politeknik Negeri Banjarmasin',
-                'nip' => 'NIP. 19740812 200112 1 002',
-                'image' => 'images/director_portrait.jpg',
-                'image_alt' => 'Direktur Politeknik Negeri Banjarmasin',
+                'eyebrow' => $sambutanData['eyebrow'] ?? 'Pimpinan Institusi',
+                'heading' => $sambutanData['heading'] ?? $sambutan?->title ?? 'Sambutan Direktur',
+                'quote' => $sambutan?->content ?? '',
+                'name' => $sambutanData['name'] ?? '',
+                'role' => $sambutanData['role'] ?? '',
+                'nip' => $sambutanData['nip'] ?? '',
+                'image' => filled($sambutan?->image)
+                    ? MediaStorage::url($sambutan->image)
+                    : asset('images/director_portrait.jpg'),
+                'image_alt' => $sambutanData['name'] ?? 'Direktur Politeknik Negeri Banjarmasin',
             ],
         ];
     }

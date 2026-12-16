@@ -40,10 +40,12 @@
                 </header>
 
                 <figure class="flex flex-col gap-gutter-xs">
-                    <img src="{{ asset($article['image']) }}"
+                    <img src="{{ $article['image'] }}"
                          alt="{{ $article['image_alt'] }}"
                          class="w-full h-64 sm:h-96 object-cover rounded-lg border border-light-outline-variant">
-                    <figcaption class="font-body text-body-sm text-light-on-surface-variant">{{ $article['caption'] }}</figcaption>
+                    @if (filled($article['caption']))
+                        <figcaption class="font-body text-body-sm text-light-on-surface-variant">{{ $article['caption'] }}</figcaption>
+                    @endif
                 </figure>
 
                 <div class="flex flex-col gap-gutter-md max-w-prose">
@@ -83,9 +85,9 @@
                     <h2 class="font-headline text-headline-sm text-light-primary pb-gutter-sm border-b border-light-outline-variant">Berita Terkait</h2>
 
                     <div class="flex flex-col gap-gutter-md">
-                        @foreach ($related as $item)
+                        @forelse ($related as $item)
                             <a href="{{ route('news.show', $item['slug']) }}" class="group flex gap-gutter-md items-start">
-                                <img src="{{ asset($item['image']) }}"
+                                <img src="{{ $item['image'] }}"
                                      alt="{{ $item['image_alt'] }}"
                                      class="w-20 h-20 rounded object-cover shrink-0"
                                      loading="lazy">
@@ -94,7 +96,9 @@
                                     <h3 class="font-title text-title-sm text-light-on-surface group-hover:text-light-primary transition-colors duration-state-change text-balance">{{ $item['title'] }}</h3>
                                 </div>
                             </a>
-                        @endforeach
+                        @empty
+                            <p class="font-body text-body-sm text-light-on-surface-variant">Belum ada berita terkait.</p>
+                        @endforelse
                     </div>
                 </div>
 

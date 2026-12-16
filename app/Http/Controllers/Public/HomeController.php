@@ -3,6 +3,15 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Facility;
+use App\Models\HeroSlide;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\StudyProgram;
+use App\Models\Testimonial;
+use App\Support\DateFormat;
+use App\Support\MediaStorage;
+use App\Support\PostPresenter;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -21,173 +30,197 @@ class HomeController extends Controller
         ]);
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     private function heroSlides(): array
     {
-        return [
-            [
-                'badge' => 'Penerimaan Mahasiswa Baru 2026',
-                'title' => 'Membangun Talenta Vokasi Siap Industri di Kalimantan',
-                'description' => 'Politeknik Negeri Banjarmasin menyelenggarakan pendidikan tinggi vokasi D3 dan Sarjana Terapan dengan kurikulum berbasis proyek serta kemitraan industri nasional.',
-                'image' => 'images/hero_campus.jpg',
-                'image_alt' => 'Gedung Utama Politeknik Negeri Banjarmasin',
-            ],
-            [
-                'badge' => 'Fasilitas Riset & Praktik',
-                'title' => 'Laboratorium Terpadu Berstandar Sertifikasi Nasional',
-                'description' => 'Dukungan 38 laboratorium dan bengkel rekayasa modern memastikan setiap mahasiswa menguasai keterampilan teknis sebelum memasuki dunia kerja.',
-                'image' => 'images/facility_workshop.jpg',
-                'image_alt' => 'Bengkel Praktik dan Laboratorium Poliban',
-            ],
-            [
-                'badge' => 'Wisuda & Serapan Lulusan',
-                'title' => '91% Lulusan Terserap di Dunia Usaha dan Industri',
-                'description' => 'Kolaborasi aktif bersama ratusan mitra industri pertambangan, konstruksi, perbankan, dan teknologi informasi mempercepat karier lulusan Poliban.',
-                'image' => 'images/news_graduation.jpg',
-                'image_alt' => 'Wisuda Politeknik Negeri Banjarmasin',
-            ],
-        ];
+        return HeroSlide::query()
+            ->active()
+            ->ordered()
+            ->get()
+            ->map(fn (HeroSlide $slide) => [
+                'badge' => $slide->badge ?? '',
+                'title' => $slide->title,
+                'description' => $slide->description ?? '',
+                'image' => filled($slide->image)
+                    ? MediaStorage::url($slide->image)
+                    : asset('images/hero_campus.jpg'),
+                'image_alt' => filled($slide->image_alt) ? $slide->image_alt : $slide->title,
+            ])
+            ->all();
     }
 
+    /**
+     * @return array<int, array{value: string, label: string}>
+     */
     private function stats(): array
     {
-        return [
-            ['value' => '5.480', 'label' => 'Mahasiswa Aktif'],
-            ['value' => '24', 'label' => 'Program Studi Vokasi'],
-            ['value' => '142', 'label' => 'Mitra Industri Aktif'],
-            ['value' => '91%', 'label' => 'Serapan Lulusan 6 Bulan'],
-        ];
+        $profile = Page::query()->where('slug', 'profil-institusi')->first();
+        $stats = $profile?->data['stats'] ?? [];
+
+        return collect($stats)
+            ->filter(fn ($stat) => is_array($stat) && isset($stat['value'], $stat['label']))
+            ->map(fn (array $stat) => [
+                'value' => (string) $stat['value'],
+                'label' => (string) $stat['label'],
+            ])
+            ->values()
+            ->all();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function welcome(): array
     {
+        $page = Page::query()
+            ->where('slug', 'sambutan')
+            ->where('is_published', true)
+            ->first();
+        $data = $page?->data ?? [];
+        $paragraphs = $this->paragraphs($page?->content);
+
         return [
-            'eyebrow' => 'Sambutan Pimpinan',
-            'title' => 'Transformasi Pendidikan Vokasi Menuju Kemandirian Industri Daerah',
-            'paragraphs' => [
-                'Selamat datang di portal resmi Politeknik Negeri Banjarmasin. Sebagai perguruan tinggi negeri vokasi terkemuka di Kalimantan Selatan, kami berkomitmen mencetak lulusan yang kompeten secara teknis, berintegritas, dan adaptif terhadap perkembangan teknologi industri 4.0.',
-                'Melalui penguatan teaching factory, sertifikasi kompetensi berstandar BNSP, serta kolaborasi riset terapan bersama sektor pertambangan, infrastruktur, dan ekonomi digital, Poliban terus memperluas kontribusi nyata bagi pembangunan daerah dan nasional.',
-            ],
-            'name' => 'Joni Riadi, S.S.T., M.T.',
-            'role' => 'Direktur Politeknik Negeri Banjarmasin',
-            'nip' => 'NIP. 19740812 200112 1 002',
-            'image' => 'images/director_portrait.jpg',
-            'image_alt' => 'Direktur Politeknik Negeri Banjarmasin',
+            'eyebrow' => $data['eyebrow'] ?? 'Pimpinan Institusi',
+            'title' => $data['heading'] ?? $page?->title ?? 'Sambutan Direktur',
+            'paragraphs' => $paragraphs,
+            'name' => $data['name'] ?? '',
+            'role' => $data['role'] ?? '',
+            'nip' => $data['nip'] ?? '',
+            'image' => filled($page?->image)
+                ? MediaStorage::url($page->image)
+                : asset('images/director_portrait.jpg'),
+            'image_alt' => $data['name'] ?? 'Pimpinan Politeknik Negeri Banjarmasin',
         ];
     }
 
+    /**
+     * @return array<int, array<string, mixed>>
+     */
     private function latestNews(): array
     {
-        return [
-            [
-                'slug' => 'poliban-resmikan-gedung-laboratorium-terpadu-dan-smart-classroom',
-                'category' => 'Akademik',
-                'date_short' => '15 Des 2026',
-                'title' => 'Poliban Resmikan Gedung Laboratorium Terpadu dan Smart Classroom',
-                'excerpt' => 'Fasilitas baru dilengkapi perangkat otomasi industri dan jaringan komputasi berkecepatan tinggi untuk mendukung praktikum mahasiswa.',
-                'image' => 'images/news_lab.jpg',
-                'image_alt' => 'Mahasiswa di Laboratorium Terpadu Poliban',
-            ],
-            [
-                'slug' => 'sinergi-vokasi-poliban-teken-mou-dengan-12-perusahaan-pertambangan-kalsel',
-                'category' => 'Kerja Sama',
-                'date_short' => '12 Des 2026',
-                'title' => 'Sinergi Vokasi: Poliban Teken MoU dengan 12 Perusahaan Pertambangan Kalsel',
-                'excerpt' => 'Program magang bersertifikat dan penyelarasan kurikulum alat berat resmi diperluas mulai semester genap mendatang.',
-                'image' => 'images/news_industry.jpg',
-                'image_alt' => 'Penandatanganan Kerja Sama Industri',
-            ],
-        ];
+        return Post::query()
+            ->news()
+            ->published()
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(2)
+            ->get()
+            ->map(fn (Post $post) => PostPresenter::card($post))
+            ->all();
     }
 
+    /**
+     * @return array<int, array{date: string, title: string, slug: string}>
+     */
     private function announcements(): array
     {
-        $defaultArticleSlug = 'poliban-resmikan-gedung-laboratorium-terpadu-dan-smart-classroom';
-
-        return [
-            [
-                'date' => '14 Des 2026',
-                'title' => 'Jadwal Registrasi Ulang Mahasiswa Semester Genap 2026/2027',
-                'slug' => $defaultArticleSlug,
-            ],
-            [
-                'date' => '11 Des 2026',
-                'title' => 'Pembukaan Pendaftaran Wisuda Ke-37 Politeknik Negeri Banjarmasin',
-                'slug' => $defaultArticleSlug,
-            ],
-            [
-                'date' => '08 Des 2026',
-                'title' => 'Pengumuman Penerima Beasiswa KIP-Kuliah & Prestasi Tahun 2026',
-                'slug' => $defaultArticleSlug,
-            ],
-            [
-                'date' => '03 Des 2026',
-                'title' => 'Kalender Akademik & Jadwal Ujian Akhir Semester Ganjil',
-                'slug' => $defaultArticleSlug,
-            ],
-        ];
+        return Post::query()
+            ->announcements()
+            ->published()
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit(4)
+            ->get()
+            ->map(fn (Post $post) => [
+                'date' => DateFormat::short($post->published_at),
+                'title' => $post->title,
+                'slug' => $post->slug,
+            ])
+            ->all();
     }
 
+    /**
+     * @return array<int, array<string, string>>
+     */
     private function departments(): array
     {
-        return [
-            [
-                'name' => 'Teknik Elektro & Informatika',
-                'icon' => 'memory',
-                'accreditation' => 'Unggul',
-                'description' => 'D3 Teknik Informatika, D3 Teknik Listrik, D3 Teknik Elektronika, dan D4 Sistem Informasi Kota Cerdas.',
-            ],
-            [
-                'name' => 'Teknik Mesin',
-                'icon' => 'precision_manufacturing',
-                'accreditation' => 'Baik Sekali',
-                'description' => 'D3 Teknik Mesin, D3 Teknik Alat Berat, dan D4 Teknologi Rekayasa Otomotif berbasis sertifikasi industri.',
-            ],
-            [
-                'name' => 'Teknik Sipil & Kebumian',
-                'icon' => 'engineering',
-                'accreditation' => 'Unggul',
-                'description' => 'D3 Teknik Sipil, D3 Teknik Pertambangan, serta D4 Teknologi Rekayasa Konstruksi Jalan dan Jembatan.',
-            ],
-        ];
+        return StudyProgram::query()
+            ->active()
+            ->ordered()
+            ->get()
+            ->groupBy('department')
+            ->map(function ($programs, string $department): array {
+                $first = $programs->first();
+
+                return [
+                    'name' => $department,
+                    'icon' => filled($first->icon) ? $first->icon : 'school',
+                    'accreditation' => filled($first->accreditation) ? $first->accreditation : '-',
+                    'description' => $programs
+                        ->map(fn (StudyProgram $program) => trim($program->degree.' '.$program->name))
+                        ->implode(', '),
+                ];
+            })
+            ->values()
+            ->all();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function facilityHighlight(): array
     {
+        $facilities = Facility::query()->active()->ordered()->limit(3)->get();
+        $first = $facilities->first();
+
         return [
             'eyebrow' => 'Sarana & Prasarana',
             'title' => 'Fasilitas Praktik Berstandar Industri',
-            'image' => 'images/facility_workshop.jpg',
-            'image_alt' => 'Bengkel Praktik dan Laboratorium Poliban',
-            'items' => [
-                [
-                    'icon' => 'biotech',
-                    'title' => '38 Laboratorium',
-                    'subtitle' => 'Terakreditasi LSP-P1',
-                ],
-                [
-                    'icon' => 'local_library',
-                    'title' => 'Perpustakaan Digital',
-                    'subtitle' => 'Akses jurnal nasional',
-                ],
-                [
-                    'icon' => 'business_center',
-                    'title' => 'Teaching Factory',
-                    'subtitle' => 'Simulasi proyek nyata',
-                ],
-            ],
+            'image' => filled($first?->image)
+                ? MediaStorage::url($first->image)
+                : asset('images/facility_workshop.jpg'),
+            'image_alt' => $first?->name ?? 'Fasilitas Praktik Politeknik Negeri Banjarmasin',
+            'items' => $facilities
+                ->map(fn (Facility $facility) => [
+                    'icon' => filled($facility->icon) ? $facility->icon : 'apartment',
+                    'title' => $facility->name,
+                    'subtitle' => $facility->category ?? '',
+                ])
+                ->values()
+                ->all(),
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function testimonial(): array
     {
+        $testimonial = Testimonial::query()->active()->ordered()->first();
+
         return [
             'eyebrow' => 'Suara Alumni & Mitra',
             'title' => 'Testimoni Lulusan',
-            'quote' => 'Pembelajaran berbasis praktik di bengkel dan laboratorium Poliban membuat saya langsung siap menangani proyek sistem kontrol industri sejak hari pertama bekerja.',
-            'name' => 'Rahmawati Putri, A.Md.T.',
-            'role' => 'Alumni Teknik Informatika 2024 • Software Engineer',
-            'image' => 'images/alumni_portrait.jpg',
-            'image_alt' => 'Rahmawati Putri, Alumni Poliban',
+            'quote' => $testimonial?->quote ?? '',
+            'name' => $testimonial?->name ?? '',
+            'role' => $testimonial?->role ?? '',
+            'image' => filled($testimonial?->image)
+                ? MediaStorage::url($testimonial->image)
+                : asset('images/alumni_portrait.jpg'),
+            'image_alt' => filled($testimonial?->image_alt)
+                ? $testimonial->image_alt
+                : ($testimonial?->name ?? 'Alumni Politeknik Negeri Banjarmasin'),
         ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function paragraphs(?string $content): array
+    {
+        if (blank($content)) {
+            return [];
+        }
+
+        $normalized = trim(str_replace(["\r\n", "\r"], "\n", $content));
+        $chunks = preg_split('/\n\s*\n/', $normalized) ?: [];
+
+        return collect($chunks)
+            ->map(fn (string $chunk) => trim($chunk))
+            ->filter(fn (string $chunk) => $chunk !== '')
+            ->values()
+            ->all();
     }
 }

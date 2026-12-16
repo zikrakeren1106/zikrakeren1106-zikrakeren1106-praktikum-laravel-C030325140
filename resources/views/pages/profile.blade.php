@@ -18,7 +18,7 @@
         <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
             <div class="lg:col-span-5">
                 <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                    <img src="{{ asset($profile['about']['image']) }}"
+                    <img src="{{ $profile['about']['image'] }}"
                          alt="{{ $profile['about']['image_alt'] }}"
                          class="w-full h-80 lg:h-[420px] object-cover">
                 </div>
@@ -96,7 +96,7 @@
         <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
             <div class="lg:col-span-4">
                 <div class="rounded-xl overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                    <img src="{{ asset($profile['director']['image']) }}"
+                    <img src="{{ $profile['director']['image'] }}"
                          alt="{{ $profile['director']['image_alt'] }}"
                          class="w-full h-80 sm:h-96 object-cover object-top"
                          loading="lazy">

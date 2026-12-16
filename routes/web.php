@@ -1,7 +1,16 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FacilityController as AdminFacilityController;
+use App\Http\Controllers\Admin\HeroSlideController;
+use App\Http\Controllers\Admin\NewsController as AdminNewsController;
+use App\Http\Controllers\Admin\SambutanController;
+use App\Http\Controllers\Admin\SiteLinkController;
+use App\Http\Controllers\Admin\StudyProgramController as AdminStudyProgramController;
+use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VisionMissionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Public\FacilityController;
 use App\Http\Controllers\Public\HomeController;
@@ -29,7 +38,53 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+    Route::middleware('role:admin,editor')->group(function () {
+        Route::resource('berita', AdminNewsController::class)
+            ->except(['show'])
+            ->parameters(['berita' => 'post'])
+            ->names('berita');
+
+        Route::resource('pengumuman', AnnouncementController::class)
+            ->except(['show'])
+            ->parameters(['pengumuman' => 'post'])
+            ->names('pengumuman');
+    });
+
     Route::middleware('role:admin')->group(function () {
-        Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');
+        Route::resource('hero-slides', HeroSlideController::class)
+            ->except(['show'])
+            ->parameters(['hero-slides' => 'heroSlide'])
+            ->names('hero-slides');
+
+        Route::get('/sambutan', [SambutanController::class, 'edit'])->name('sambutan.edit');
+        Route::put('/sambutan', [SambutanController::class, 'update'])->name('sambutan.update');
+
+        Route::get('/visi-misi', [VisionMissionController::class, 'edit'])->name('vision-mission.edit');
+        Route::put('/visi-misi', [VisionMissionController::class, 'update'])->name('vision-mission.update');
+
+        Route::resource('program-studi', AdminStudyProgramController::class)
+            ->except(['show'])
+            ->parameters(['program-studi' => 'studyProgram'])
+            ->names('study-programs');
+
+        Route::resource('fasilitas', AdminFacilityController::class)
+            ->except(['show'])
+            ->parameters(['fasilitas' => 'facility'])
+            ->names('facilities');
+
+        Route::resource('testimoni', TestimonialController::class)
+            ->except(['show'])
+            ->parameters(['testimoni' => 'testimonial'])
+            ->names('testimonials');
+
+        Route::resource('tautan', SiteLinkController::class)
+            ->except(['show'])
+            ->parameters(['tautan' => 'siteLink'])
+            ->names('site-links');
+
+        Route::resource('pengguna', UserController::class)
+            ->except(['show'])
+            ->parameters(['pengguna' => 'user'])
+            ->names('users');
     });
 });

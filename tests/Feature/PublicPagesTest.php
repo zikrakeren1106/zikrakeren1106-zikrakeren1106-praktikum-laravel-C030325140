@@ -2,10 +2,26 @@
 
 namespace Tests\Feature;
 
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PublicPagesTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'portal.admin.email' => 'admin@test.local',
+            'portal.admin.password' => 'rahasia-uji-123',
+        ]);
+
+        $this->seed(DatabaseSeeder::class);
+    }
+
     public function test_halaman_beranda_dapat_diakses(): void
     {
         $this->get(route('home'))
@@ -73,5 +89,14 @@ class PublicPagesTest extends TestCase
     public function test_detail_berita_dengan_slug_tidak_dikenal_mengembalikan_404(): void
     {
         $this->get('/berita/slug-yang-tidak-ada')->assertNotFound();
+    }
+
+    public function test_footer_menampilkan_tautan_dari_database(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('SIAKAD Mahasiswa')
+            ->assertSee('Tracer Study Alumni')
+            ->assertSee('Jurnal Ilmiah Poliban');
     }
 }

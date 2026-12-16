@@ -9,7 +9,23 @@
                 <span class="font-label text-label-md uppercase tracking-wider text-light-secondary">Administrasi</span>
                 <h1 class="mt-1 font-headline text-2xl sm:text-3xl text-light-primary">Manajemen Pengguna</h1>
             </div>
+            <a href="{{ route('admin.users.create') }}" class="inline-flex items-center gap-1.5 rounded-lg bg-light-primary px-4 py-2.5 font-label text-label-lg text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                Tambah Pengguna
+            </a>
         </div>
+
+        <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-wrap items-center gap-3">
+            <label class="relative flex-1 min-w-[200px]">
+                <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+                <input type="search" name="q" value="{{ $search }}" placeholder="Cari nama atau email..." aria-label="Cari pengguna"
+                       class="w-full rounded-lg border border-light-outline-variant bg-light-surface-container-lowest py-2 pl-10 pr-3 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+            <button type="submit" class="rounded-lg bg-light-primary px-4 py-2 font-label text-label-md text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">Cari</button>
+            @if ($search !== '')
+                <a href="{{ route('admin.users.index') }}" class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2 font-label text-label-md text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">Reset</a>
+            @endif
+        </form>
 
         <div class="overflow-x-auto rounded-xl border border-light-outline-variant bg-light-surface-container-lowest">
             <table class="min-w-full divide-y divide-light-outline-variant text-sm">
@@ -18,6 +34,7 @@
                         <th scope="col" class="px-4 py-3 font-semibold">Nama</th>
                         <th scope="col" class="px-4 py-3 font-semibold">Email</th>
                         <th scope="col" class="px-4 py-3 font-semibold">Role</th>
+                        <th scope="col" class="px-4 py-3 font-semibold text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-light-outline-variant">
@@ -30,10 +47,20 @@
                                     {{ ucfirst($user->role) }}
                                 </span>
                             </td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{{ route('admin.users.edit', $user) }}" class="inline-flex items-center rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-md text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">Edit</a>
+                                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Hapus pengguna ini? Tindakan ini tidak dapat dibatalkan.');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="inline-flex items-center rounded-lg border border-light-error-container bg-light-error-container px-3 py-1.5 font-label text-label-md text-light-on-error-container hover:opacity-90 transition-opacity duration-state-change">Hapus</button>
+                                    </form>
+                                </div>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="3" class="px-4 py-6 text-center text-light-on-surface-variant">Belum ada pengguna.</td>
+                            <td colspan="4" class="px-4 py-6 text-center text-light-on-surface-variant">Belum ada pengguna.</td>
                         </tr>
                     @endforelse
                 </tbody>

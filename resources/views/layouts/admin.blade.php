@@ -44,6 +44,28 @@
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         <aside class="lg:col-span-3">
+            @php
+                $contentLinks = [
+                    ['route' => 'admin.hero-slides.index', 'pattern' => 'admin.hero-slides.*', 'label' => 'Hero Slider', 'icon' => 'view_carousel'],
+                    ['route' => 'admin.sambutan.edit', 'pattern' => 'admin.sambutan.*', 'label' => 'Sambutan', 'icon' => 'record_voice_over'],
+                    ['route' => 'admin.vision-mission.edit', 'pattern' => 'admin.vision-mission.*', 'label' => 'Visi & Misi', 'icon' => 'flag'],
+                    ['route' => 'admin.berita.index', 'pattern' => 'admin.berita.*', 'label' => 'Berita', 'icon' => 'newspaper'],
+                    ['route' => 'admin.pengumuman.index', 'pattern' => 'admin.pengumuman.*', 'label' => 'Pengumuman', 'icon' => 'campaign'],
+                    ['route' => 'admin.study-programs.index', 'pattern' => 'admin.study-programs.*', 'label' => 'Program Studi', 'icon' => 'school'],
+                    ['route' => 'admin.facilities.index', 'pattern' => 'admin.facilities.*', 'label' => 'Fasilitas', 'icon' => 'apartment'],
+                    ['route' => 'admin.testimonials.index', 'pattern' => 'admin.testimonials.*', 'label' => 'Testimoni', 'icon' => 'format_quote'],
+                    ['route' => 'admin.site-links.index', 'pattern' => 'admin.site-links.*', 'label' => 'Tautan', 'icon' => 'link'],
+                    ['route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'label' => 'Manajemen Pengguna', 'icon' => 'group'],
+                ];
+
+                $editorLinks = [
+                    ['route' => 'admin.berita.index', 'pattern' => 'admin.berita.*', 'label' => 'Berita', 'icon' => 'newspaper'],
+                    ['route' => 'admin.pengumuman.index', 'pattern' => 'admin.pengumuman.*', 'label' => 'Pengumuman', 'icon' => 'campaign'],
+                ];
+
+                $navLinks = auth()->user()->isAdmin() ? $contentLinks : $editorLinks;
+            @endphp
+
             <nav aria-label="Navigasi Admin" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-3 flex flex-col gap-1">
                 <a href="{{ route('admin.dashboard') }}"
                    @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif
@@ -52,18 +74,41 @@
                     Dashboard
                 </a>
 
-                @if (auth()->user()->isAdmin())
-                    <a href="{{ route('admin.users.index') }}"
-                       @if (request()->routeIs('admin.users.*')) aria-current="page" @endif
-                       class="inline-flex items-center gap-2 rounded-lg px-3 py-2 font-label text-label-lg transition-colors {{ request()->routeIs('admin.users.*') ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface hover:bg-light-surface-container-low' }}">
-                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
-                        Manajemen Pengguna
+                @foreach ($navLinks as $link)
+                    <a href="{{ route($link['route']) }}"
+                       @if (request()->routeIs($link['pattern'])) aria-current="page" @endif
+                       class="inline-flex items-center gap-2 rounded-lg px-3 py-2 font-label text-label-lg transition-colors {{ request()->routeIs($link['pattern']) ? 'bg-light-primary text-light-on-primary' : 'text-light-on-surface hover:bg-light-surface-container-low' }}">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">{{ $link['icon'] }}</span>
+                        {{ $link['label'] }}
                     </a>
-                @endif
+                @endforeach
             </nav>
         </aside>
 
         <main class="lg:col-span-9">
+            @if (session('success'))
+                <div role="status" class="mb-6 rounded-xl border border-success-container bg-success-container px-4 py-3 text-body-md text-on-success-container">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div role="alert" class="mb-6 rounded-xl border border-light-error-container bg-light-error-container px-4 py-3 text-body-md text-light-on-error-container">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div role="alert" class="mb-6 rounded-xl border border-light-error-container bg-light-error-container px-4 py-3 text-body-md text-light-on-error-container">
+                    <p class="font-title text-title-sm">Periksa kembali isian formulir:</p>
+                    <ul class="mt-2 list-disc pl-5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             @yield('content')
         </main>
     </div>

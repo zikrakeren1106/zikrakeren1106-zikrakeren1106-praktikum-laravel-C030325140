@@ -17,12 +17,13 @@
         <div class="lg:col-span-4 flex flex-col gap-gutter-md">
             <h3 class="font-title text-title-md text-gold-bright">Sistem Informasi Terpadu</h3>
             <ul class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
-                <li><a href="#" class="font-body text-body-md text-light-on-primary-container hover:text-gold-bright transition-colors duration-state-change">SIAKAD Mahasiswa</a></li>
-                <li><a href="#" class="font-body text-body-md text-light-on-primary-container hover:text-gold-bright transition-colors duration-state-change">E-Learning Poliban</a></li>
-                <li><a href="#" class="font-body text-body-md text-light-on-primary-container hover:text-gold-bright transition-colors duration-state-change">SIMLITABMAS P3M</a></li>
-                <li><a href="#" class="font-body text-body-md text-light-on-primary-container hover:text-gold-bright transition-colors duration-state-change">Perpustakaan Digital</a></li>
-                <li><a href="#" class="font-body text-body-md text-light-on-primary-container hover:text-gold-bright transition-colors duration-state-change">Tracer Study Alumni</a></li>
-                <li><a href="#" class="font-body text-body-md text-light-on-primary-container hover:text-gold-bright transition-colors duration-state-change">Jurnal Ilmiah Poliban</a></li>
+                @forelse ($siteLinks as $link)
+                    <li>
+                        <a href="{{ $link->url }}" class="font-body text-body-md text-light-on-primary-container hover:text-gold-bright transition-colors duration-state-change">{{ $link->label }}</a>
+                    </li>
+                @empty
+                    <li class="font-body text-body-md text-light-on-primary-container">Belum ada tautan sistem informasi.</li>
+                @endforelse
             </ul>
         </div>
 
