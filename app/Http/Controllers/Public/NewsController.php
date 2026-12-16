@@ -62,6 +62,7 @@ class NewsController extends Controller
     public function show(string $slug): View
     {
         $post = Post::query()
+            ->news()
             ->published()
             ->where('slug', $slug)
             ->firstOrFail();

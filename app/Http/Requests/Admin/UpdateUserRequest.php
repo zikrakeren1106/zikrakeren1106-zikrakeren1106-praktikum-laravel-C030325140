@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class UpdateUserRequest extends FormRequest
@@ -14,6 +15,15 @@ class UpdateUserRequest extends FormRequest
 
         return $user instanceof User
             && ($this->user()?->can('update', $user) ?? false);
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('email'))) {
+            $this->merge([
+                'email' => Str::lower(trim($this->input('email'))),
+            ]);
+        }
     }
 
     /**

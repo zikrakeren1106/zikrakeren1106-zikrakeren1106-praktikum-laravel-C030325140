@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class AdminUserSeeder extends Seeder
@@ -22,6 +23,8 @@ class AdminUserSeeder extends Seeder
                 'ADMIN_EMAIL dan ADMIN_PASSWORD wajib diisi di .env sebelum menjalankan seeder.'
             );
         }
+
+        $email = Str::lower(trim((string) $email));
 
         User::query()->updateOrCreate(
             ['email' => $email],

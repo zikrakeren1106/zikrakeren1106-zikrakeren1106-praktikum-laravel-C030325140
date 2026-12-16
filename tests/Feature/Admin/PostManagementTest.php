@@ -218,7 +218,7 @@ class PostManagementTest extends TestCase
             ->assertViewHas('posts', fn ($posts) => $posts->count() === 3);
 
         $this->actingAs($admin)
-            ->get(route('admin.berita.index', ['q' => 'Unik Dicari']))
+            ->get(route('admin.berita.index', ['q' => 'unik dicari']))
             ->assertOk()
             ->assertViewHas('posts', fn ($posts) => $posts->total() === 1)
             ->assertSee('Berita Unik Dicari');
@@ -258,7 +258,7 @@ class PostManagementTest extends TestCase
             ->assertSee('Prestasi Mahasiswa Teladan')
             ->assertDontSee('Kegiatan Bakti Mahasiswa');
 
-        $this->get(route('news.index', ['q' => 'Bakti']))
+        $this->get(route('news.index', ['q' => 'bakti']))
             ->assertOk()
             ->assertSee('Kegiatan Bakti Mahasiswa')
             ->assertDontSee('Prestasi Mahasiswa Teladan');
@@ -269,6 +269,21 @@ class PostManagementTest extends TestCase
             ->assertSee('Paragraf pertama kegiatan.')
             ->assertSee('Kutipan kegiatan')
             ->assertSee('Paragraf kedua.');
+    }
+
+    public function test_pengumuman_tidak_dapat_diakses_melalui_detail_berita(): void
+    {
+        $announcement = Post::factory()->announcement()->create([
+            'slug' => 'pengumuman-penting',
+            'title' => 'Pengumuman Penting',
+            'published_at' => now()->subHour(),
+        ]);
+
+        $this->get(route('news.index'))
+            ->assertOk()
+            ->assertDontSee('Pengumuman Penting');
+
+        $this->get(route('news.show', $announcement->slug))->assertNotFound();
     }
 
     public function test_berita_draf_atau_terjadwal_tidak_tampil_di_publik(): void

@@ -49,6 +49,36 @@ class UserManagementAccessTest extends TestCase
             ->assertSee('Manajemen Pengguna');
     }
 
+    public function test_admin_menyimpan_email_pengguna_dalam_huruf_kecil_dan_unik_tanpa_membedakan_huruf(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.store'), [
+                'name' => 'Editor Baru',
+                'email' => 'Editor.Baru@Example.COM',
+                'password' => 'rahasia123',
+                'password_confirmation' => 'rahasia123',
+                'role' => User::ROLE_EDITOR,
+            ])
+            ->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseHas('users', ['email' => 'editor.baru@example.com']);
+        $this->assertDatabaseMissing('users', ['email' => 'Editor.Baru@Example.COM']);
+
+        $this->actingAs($admin)
+            ->from(route('admin.users.create'))
+            ->post(route('admin.users.store'), [
+                'name' => 'Editor Duplikat',
+                'email' => 'EDITOR.BARU@example.com',
+                'password' => 'rahasia123',
+                'password_confirmation' => 'rahasia123',
+                'role' => User::ROLE_EDITOR,
+            ])
+            ->assertRedirect(route('admin.users.create'))
+            ->assertSessionHasErrors('email');
+    }
+
     public function test_user_policy_hanya_mengizinkan_admin(): void
     {
         $admin = User::factory()->admin()->create();

@@ -83,7 +83,7 @@ class DatabaseSchemaTest extends TestCase
     public function test_admin_seeder_membuat_admin_dari_config_dengan_password_hash(): void
     {
         config([
-            'portal.admin.email' => 'admin@test.local',
+            'portal.admin.email' => ' Admin@Test.Local ',
             'portal.admin.password' => 'rahasia-uji-123',
         ]);
 
@@ -96,6 +96,14 @@ class DatabaseSchemaTest extends TestCase
         $this->assertNotSame('rahasia-uji-123', $admin->password);
         $this->assertTrue(Hash::isHashed($admin->password));
         $this->assertTrue(Hash::check('rahasia-uji-123', $admin->password));
+    }
+
+    public function test_email_pengguna_dinormalisasi_ke_huruf_kecil(): void
+    {
+        $user = User::factory()->create(['email' => ' Pengguna@Example.COM ']);
+
+        $this->assertSame('pengguna@example.com', $user->email);
+        $this->assertDatabaseHas('users', ['email' => 'pengguna@example.com']);
     }
 
     public function test_admin_seeder_gagal_bila_kredensial_env_kosong(): void

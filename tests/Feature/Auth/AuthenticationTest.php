@@ -29,6 +29,21 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
+    public function test_login_menerima_email_tanpa_membedakan_huruf_besar_kecil(): void
+    {
+        $editor = User::factory()->editor()->create([
+            'email' => 'editor@example.com',
+            'password' => 'rahasia123',
+        ]);
+
+        $this->post(route('login.store'), [
+            'email' => '  EDITOR@Example.COM  ',
+            'password' => 'rahasia123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($editor);
+    }
+
     public function test_editor_dapat_login_dan_diarahkan_ke_dashboard(): void
     {
         $editor = User::factory()->editor()->create(['password' => 'rahasia123']);
